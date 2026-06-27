@@ -1,71 +1,107 @@
-<h1>Sistema de Gestión de Suscripciones y Facturación Premium</h1>
-----
+# 🗂️ Sistema de Gestión de Suscripciones y Facturación Premium
 
-<h1>Diagrama UML</h1>
-![DiagramaUML](./diagrama/diagramaUML.png)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=flat&logo=express&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
 
+Backend de una plataforma de suscripciones y facturación automatizada usando **TypeScript, Node.js y Docker**. Demuestra la aplicación práctica de patrones de diseño clásicos (Gang of Four) y principios **SOLID** bajo una arquitectura limpia y desacoplada.
 
 ---
-<h1>
-    Actividad
-</h1
 
-Objetivo
+## 🏗️ Arquitectura del Sistema
 
-Diseñar e implementar el backend de una aplicación de consola o API REST que gestione usuarios, planes de suscripción y pagos automáticos. El objetivo principal es construir una arquitectura limpia, desacoplada y altamente escalable aplicando principios SOLID y patrones de diseño específicos.
+Diseño por capas basado en MVC adaptado, con responsabilidades completamente segregadas.
 
-Lenguaje de programación: TypeScript
-Gestión de proyecto: Github Project
-Control de Versión: Github
-Desplegar en Docker.
-🛡️ Requisitos Arquitectónicos (Patrones a Implementar)
-Para que el ejercicio sea válido, cada uno de los siguientes patrones debe cumplir un rol específico dentro del sistema:
-1. Singleton (Patrón Creacional)
-Caso de uso: Conexión a la Base de Datos o Gestor de Configuración General.
-Misión: Crear una clase DatabaseConnection o AppConfig que asegure una única instancia en todo el ciclo de vida de la aplicación, proporcionando un punto de acceso global para simular la persistencia de datos (por ejemplo, en memoria usando listas/diccionarios).
-2. Factory Method (Patrón Creacional)
-Caso de uso: Sistema de Notificaciones (Email, SMS, Push) o Tipos de Planes de Suscripción.
-Misión: Crear una clase abstracta o interfaz de notificaciones. Implementar una fábrica (NotificationFactory) que, basada en la preferencia del usuario, instancie dinámicamente el canal correcto sin que el cliente conozca la lógica de creación.
-3. Repository Pattern (Patrón Estructural)
-Caso de uso: Abstracción del acceso a datos para Entidades (User, Subscription).
-Misión: Crear las interfaces IUserRepository e ISubscriptionRepository con operaciones CRUD básicas. Las implementaciones concretas interactuarán con la instancia de tu base de datos en memoria (el Singleton), aislando la lógica de negocio de los detalles del almacenamiento.
-4. Observer (Patrón Comportamiento)
-Caso de uso: Eventos posteriores a un pago exitoso o renovación de suscripción.
-Misión: El PaymentService actuará como el Sujeto (Subject). Cuando un usuario realice un pago, el sistema debe notificar automáticamente a múltiples Observadores (Observers), por ejemplo:
-EmailNotificationObserver (para enviar la factura).
-MetricsServiceObserver (para actualizar métricas de ingresos).
-AccessControlObserver (para activar los accesos premium del usuario).
-5. Model-View-Controller (MVC)
-Caso de uso: Flujo de interacción del sistema.
-Model: Clases puras de datos/entidades (User, Subscription, Invoice).
-Controller: Controladores (UserController, SubscriptionController) que reciben la entrada de la vista, coordinan los servicios de negocio y devuelven la respuesta.
-View: Si es app de consola, una interfaz CLI interactiva; si es API, los controladores de endpoints que retornan JSON.
-⚖️ Checklist de Cumplimiento SOLID
-El código será evaluado rigurosamente bajo los siguientes estándares:
-S (Single Responsibility): Cada clase debe hacer una sola cosa. El controlador solo maneja el flujo, el repositorio solo datos, el servicio solo lógica, y los modelos solo datos de entidad.
-O (Open/Closed): Si mañana se agrega un nuevo método de pago (ej. Criptomonedas) o un nuevo canal de notificación (ej. WhatsApp), se debe poder hacer creando una nueva clase, sin modificar el código existente.
-L (Liskov Substitution): Cualquier tipo de plan (ej. FreePlan, PremiumPlan) que herede de una clase base Plan debe poder usarse indistintamente sin romper el comportamiento del sistema.
-I (Interface Segregation): No crees una interfaz gigante para todo el sistema. Separa las interfaces de lectura/escritura si es necesario, o mantén interfaces específicas como INotifier, IPaymentProcessor y IRepository.
-D (Dependency Inversion): Los controladores y servicios de alto nivel no deben depender de clases concretas. Todo debe inyectarse a través de abstracciones (interfaces) en los constructores.
-🛠️ Flujo de Usuario a Implementar (Historias de Usuario)
-Registro e Inicio: Un usuario se registra en el sistema. El controlador recibe la petición, invoca al servicio, este usa el repositorio para guardar los datos y el singleton asegura la persistencia.
-Suscripción a un Plan: El usuario elige un plan (creado mediante la Factory). El SubscriptionController procesa el alta.
-Procesamiento de Pago (El core del ejercicio): * El usuario realiza el pago de su suscripción.
-El servicio de pago procesa la transacción.
-Al completarse, el patrón Observer se dispara y, en cadena, se genera la factura, se envía la notificación (vía Factory) y se actualizan los accesos.
-📝 Entregables Esperados
-Diagrama de Clases UML: Un esquema donde se visualice claramente cómo interactúan los patrones (especialmente cómo el Controller usa el Repository y cómo el Observer se desacopla del servicio principal).
-Código Fuente Organizado: Estructura de carpetas limpia y profesional:
-Plaintext
-├── src/
-│   ├── Models/
-│   ├── Views/
-│   ├── Controllers/
-│   ├── Repositories/
-│   ├── Services/ (Lógica de negocio, procesadores, etc.)
-│   ├── Factories/
-│   ├── Observers/
-│   └── Config/ (Singleton de Base de Datos)
+```
+src/
+├── Config/         # Singleton — conexión virtual a Base de Datos
+├── Models/         # Clases puras de dominio
+├── Factories/      # Factory Method para planes y notificaciones
+├── Repositories/   # Interfaces e implementaciones de persistencia
+├── Observers/      # Observadores post-pago
+├── Services/       # Lógica de negocio transaccional
+├── Controllers/    # Controladores HTTP / respuestas JSON
+└── Main.ts         # Entry point / Express / Contenedor IoC manual
+```
 
-Prueba de Concepto (Main / Seeds): Un archivo principal que configure las dependencias al arrancar (Simulación de un contenedor IoC) y ejecute un flujo completo automáticamente en la consola para demostrar que todo el engranaje funciona sin errores.
+---
 
+## 🛡️ Patrones de Diseño Implementados
+
+### 1. Singleton — `DatabaseConnection`
+Garantiza una única instancia en memoria global para simular la persistencia de datos (usuarios, suscripciones, facturas y métricas), proporcionando un punto de acceso centralizado sin colisiones de estado.
+
+### 2. Factory Method — `NotificationFactory` y `PlanFactory`
+- **NotificationFactory:** instancia dinámicamente el canal de envío (`EmailNotifier` o `SMSNotifier`) según las preferencias del usuario.
+- **PlanFactory:** centraliza la creación de planes de negocio (`FreePlan`, `PremiumPlan`), encapsulando su lógica de instanciación.
+
+### 3. Repository Pattern — `IUserRepository` e `ISubscriptionRepository`
+Desacopla por completo la capa de servicios del almacenamiento. Si a futuro se migra a PostgreSQL o MongoDB, solo se necesita una nueva implementación que respete el contrato de la interfaz, sin tocar la lógica de negocio.
+
+### 4. Observer — Eventos post-pago
+`PaymentService` actúa como **Subject**. Al completarse un pago exitoso, notifica reactivamente a:
+
+| Observador | Responsabilidad |
+|---|---|
+| `EmailNotificationObserver` | Despacha el comprobante via `NotificationFactory` |
+| `MetricsServiceObserver` | Actualiza el MRR (Monthly Recurring Revenue) |
+| `AccessControlObserver` | Activa los flags y accesos Premium del usuario |
+
+### 5. MVC
+
+| Capa | Implementación |
+|---|---|
+| **Model** | Clases puras: `User`, `Subscription`, `Invoice` |
+| **Controller** | `UserController`, `SubscriptionController` — manejan HTTP y retornan JSON |
+| **View** | API REST consumible desde Postman o cualquier cliente HTTP |
+
+---
+
+## ⚖️ Principios SOLID
+
+| Principio | Aplicación |
+|---|---|
+| **S** — Single Responsibility | Cada clase tiene una única razón para cambiar: controllers manejan red, repositories persisten, services ejecutan transacciones, observers atienden tareas secundarias |
+| **O** — Open/Closed | Agregar un canal nuevo (WhatsApp) o plan nuevo (Enterprise) se hace creando clases nuevas bajo interfaces existentes, sin modificar el código core |
+| **L** — Liskov Substitution | `FreePlan` y `PremiumPlan` son intercambiables transparentemente en `Subscription` sin romper el comportamiento |
+| **I** — Interface Segregation | Interfaces cohesivas y granulares: `INotifier`, `IUserRepository`, `IPaymentObserver` — ninguna clase implementa métodos que no necesita |
+| **D** — Dependency Inversion | Controllers y services dependen de abstracciones (interfaces) inyectadas por constructor en `Main.ts` |
+
+---
+
+## 📊 Diagrama de Clases UML
+
+![Diagrama UML](https://github.com/user-attachments/assets/bbc81f07-29c3-4db7-a94c-8adfb8ad8146)
+
+---
+
+## 🚀 Instalación y Uso
+
+### Requisitos
+- Node.js v20+
+- Docker y Docker Compose
+
+### Opción A — Ejecución local
+
+```bash
+# Instalar dependencias
+npm install
+
+# Modo desarrollo (ts-node)
+npm run start:dev
+
+# Build de producción
+npm run build
+npm start
+```
+
+### Opción B — Docker (recomendado)
+
+```bash
+# Construir la imagen
+docker build -t suscripciones-backend .
+
+# Levantar el contenedor en el puerto 3000
+docker run -p 3000:3000 suscripciones-backend
+```
