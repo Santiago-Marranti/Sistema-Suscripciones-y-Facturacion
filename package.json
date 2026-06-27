@@ -1,0 +1,16 @@
+{
+  "name": "sistema-suscripciones-premium",
+  "version": "1.0.0",
+  "description": "Backend de Suscripciones con Patrones de Diseño y SOLID",
+  "main": "dist/Main.js",
+  "scripts": {
+    "start:dev": "ts-node src/Main.ts",
+    "build": "tsc",
+    "start": "node dist/Main.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.0.0"
+  }
+}
